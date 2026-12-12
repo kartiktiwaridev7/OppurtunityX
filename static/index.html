@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpportunityX — Autonomous Opportunity Intelligence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #02040A;
+      --surface: rgba(10, 14, 24, 0.9);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --cyan: #36BCF7;
+      --cyan-bright: #00BFFF;
+      --purple: #9333EA;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #E2E8F0;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(0, 191, 255, 0.12), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(147, 51, 234, 0.13), transparent 55%),
+        radial-gradient(rgba(54, 188, 247, 0.07) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px;
+      background-attachment: fixed;
+    }
+
+    .display { font-family: 'Space Grotesk', sans-serif; }
+    .mono { font-family: 'Fira Code', monospace; }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .panel-glow {
+      position: relative;
+      background: linear-gradient(180deg, rgba(12, 18, 36, 0.95), rgba(5, 8, 18, 0.96));
+      border: 1px solid rgba(54, 188, 247, 0.42);
+      box-shadow: 0 0 0 1px rgba(147, 51, 234, 0.18), 0 24px 60px -20px rgba(0, 191, 255, 0.22);
+    }
+
+    .btn-launch {
+      background: linear-gradient(110deg, #00BFFF 0%, #3B82F6 48%, #9333EA 100%);
+      background-size: 200% 100%;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 30px -8px rgba(0, 191, 255, 0.48);
+    }
+    .btn-launch:hover:not(:disabled) {
+      background-position: 100% 0;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px -6px rgba(147, 51, 234, 0.52);
+    }
+    .btn-launch:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .cat-pill {
+      transition: all 0.18s ease;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .cat-pill:hover { border-color: rgba(54, 188, 247, 0.45); color: #fff; }
+    .cat-pill.active {
+      background: linear-gradient(135deg, rgba(0, 191, 255, 0.18), rgba(147, 51, 234, 0.22));
+      border-color: #36BCF7;
+      color: #fff;
+      box-shadow: 0 0 16px -4px rgba(54, 188, 247, 0.45);
+    }
+
+    .opp-card {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .opp-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(54, 188, 247, 0.48);
+      box-shadow: 0 20px 44px -20px rgba(0, 191, 255, 0.25);
+    }
+
+    .step-node.active {
+      border-color: #36BCF7;
+      background: rgba(54, 188, 247, 0.12);
+      color: #fff;
+      box-shadow: 0 0 20px -6px rgba(54, 188, 247, 0.6);
+    }
+    .step-node.done {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6EE7B7;
+    }
+
+    .scanline {
+      background: linear-gradient(180deg, transparent 0%, rgba(54, 188, 247, 0.08) 50%, transparent 100%);
+      animation: scan 3.5s linear infinite;
+    }
+    @keyframes scan {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(300%); }
+    }
+
+    .fade-in { animation: fadeIn 0.35s ease forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= DAY MODE (WHITE THEME) ================= */
+    body.day-mode {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(14, 165, 233, 0.10), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(147, 51, 234, 0.08), transparent 55%),
+        radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px) !important;
+    }
+    body.day-mode header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-color: #E2E8F0 !important;
+    }
+    body.day-mode #pipelineBar {
+      background: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+    }
+    body.day-mode .panel {
+      background: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08) !important;
+    }
+    body.day-mode .panel-glow {
+      background: linear-gradient(180deg, #FFFFFF, #F0F9FF) !important;
+      border-color: #0284C7 !important;
+      box-shadow: 0 14px 36px -12px rgba(2, 132, 199, 0.18) !important;
+    }
+    body.day-mode .text-white { color: #0F172A !important; }
+    body.day-mode .text-slate-200,
+    body.day-mode .text-slate-300 { color: #334155 !important; }
+    body.day-mode .text-slate-400 { color: #475569 !important; }
+    body.day-mode .text-slate-500 { color: #64748B !important; }
+    body.day-mode .text-emerald-300,
+    body.day-mode .text-emerald-400 { color: #059669 !important; }
+    body.day-mode .text-amber-300 { color: #D97706 !important; }
+    body.day-mode .text-purple-300,
+    body.day-mode .text-purple-400 { color: #7E22CE !important; }
+    body.day-mode .text-\[\#36BCF7\] { color: #0284C7 !important; }
+
+    body.day-mode .bg-slate-900,
+    body.day-mode .bg-slate-900\/90,
+    body.day-mode .bg-slate-900\/80,
+    body.day-mode .bg-slate-900\/60,
+    body.day-mode .bg-slate-900\/40,
+    body.day-mode .bg-slate-800,
+    body.day-mode .bg-slate-800\/90 {
+      background-color: #F1F5F9 !important;
+    }
+    body.day-mode .bg-slate-950,
+    body.day-mode .bg-slate-950\/90,
+    body.day-mode .bg-slate-950\/80,
+    body.day-mode .bg-slate-950\/75,
+    body.day-mode .bg-slate-950\/70,
+    body.day-mode .bg-slate-950\/50,
+    body.day-mode .bg-\[\#070D1D\],
+    body.day-mode .bg-\[\#070C1B\],
+    body.day-mode .bg-\[\#040710\] {
+      background-color: #F8FAFC !important;
+    }
+    body.day-mode .border-slate-800,
+    body.day-mode .border-slate-800\/80,
+    body.day-mode .border-slate-800\/90,
+    body.day-mode .border-slate-700,
+    body.day-mode .border-slate-700\/80,
+    body.day-mode .border-slate-700\/70 {
+      border-color: #E2E8F0 !important;
+    }
+    body.day-mode input,
+    body.day-mode select,
+    body.day-mode textarea {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+      border-color: #CBD5E1 !important;
+    }
+    body.day-mode .cat-pill {
+      background: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    body.day-mode .cat-pill.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(147, 51, 234, 0.14)) !important;
+      border-color: #0284C7 !important;
+      color: #0F172A !important;
+      font-weight: 600;
+    }
+    body.day-mode .step-node {
+      background: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #475569 !important;
+    }
+    body.day-mode .step-node.active {
+      background: #E0F2FE !important;
+      border-color: #0284C7 !important;
+      color: #0369A1 !important;
+    }
+    body.day-mode .step-node.done {
+      background: #ECFDF5 !important;
+      border-color: #10B981 !important;
+      color: #047857 !important;
+    }
+    body.day-mode #modalDrawer,
+    body.day-mode #modalFooter {
+      background-color: #FFFFFF !important;
+    }
+    body.day-mode .top-pick-badge {
+      background: linear-gradient(135deg, #0284C7, #7E22CE) !important;
+      color: #FFFFFF !important;
+      border-color: transparent !important;
+    }
+    body.day-mode .btn-launch,
+    body.day-mode .btn-launch * {
+      color: #FFFFFF !important;
+    }
+    body.day-mode #toast,
+    body.day-mode #toast * {
+      background-color: #0F172A !important;
+      color: #FFFFFF !important;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(54, 188, 247, 0.5); }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#36BCF7]/30 selection:text-white">
+
+  <!-- Top Command Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#02040A]/90 backdrop-blur-xl">
+    <div class="max-w-[1440px] mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[#00BFFF] via-[#3B82F6] to-[#9333EA] p-[1px] shadow-lg shadow-cyan-500/20">
+          <div class="w-full h-full rounded-[11px] bg-[#070D1D] flex items-center justify-center">
+            <svg class="w-5 h-5 text-[#36BCF7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="9" opacity="0.35"/>
+              <circle cx="12" cy="12" r="5" opacity="0.75"/>
+              <circle cx="12" cy="12" r="1.8" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="display text-lg font-bold tracking-tight text-white">
+              OPPORTUNITY<span class="bg-gradient-to-r from-[#00BFFF] to-[#A855F7] bg-clip-text text-transparent">X</span>
+            </h1>
+            <span class="mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-[#36BCF7]/10 text-[#36BCF7] border border-[#36BCF7]/25">
+              AGENTIC v2.0
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Autonomous Web Discovery, Fit Ranking & Action Synthesis</p>
+        </div>
+      </div>
+
+      <!-- Right Status + Day/Night Toggle + Quick Actions -->
+      <div class="flex items-center gap-2.5">
+        <button type="button" onclick="toggleTheme()" id="themeToggleBtn"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition cursor-pointer"
+          title="Switch Day / Night Mode">
+          <span id="themeIcon" class="flex items-center">
+            <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+          </span>
+          <span id="themeLabel">Day Mode</span>
+        </button>
+
+        <button onclick="exportMarkdownBrief()" id="exportBtn"
+          class="hidden items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-[#36BCF7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          Export Brief
+        </button>
+
+        <div id="statusPill" class="flex items-center gap-2 mono text-[11px] px-3.5 py-1.5 rounded-full bg-slate-900/90 text-slate-300 border border-slate-700/80">
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="statusText">READY • TINYFISH LIVE ENGINE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live 4-Stage Pipeline Stepper -->
+    <div id="pipelineBar" class="border-t border-slate-800/60 bg-slate-950/70">
+      <div class="max-w-[1440px] mx-auto px-5 py-2.5 grid grid-cols-2 md:grid-cols-4 gap-2.5">
+        <div id="step-1" class="step-node flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-800/80 bg-slate-900/40 text-slate-400 text-xs transition">
+          <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">01</span>
+          <span class="font-medium truncate">TinySearch Discovery</span>
+        </div>
+        <div id="step-2" class="step-node flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-800/80 bg-slate-900/40 text-slate-400 text-xs transition">
+          <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">02</span>
+          <span class="font-medium truncate">Live Browser Extraction</span>
+        </div>
+        <div id="step-3" class="step-node flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-800/80 bg-slate-900/40 text-slate-400 text-xs transition">
+          <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">03</span>
+          <span class="font-medium truncate">Personalized Fit Ranking</span>
+        </div>
+        <div id="step-4" class="step-node flex items-center gap-2.5 px-3 py-1.5 rounded-lg border border-slate-800/80 bg-slate-900/40 text-slate-400 text-xs transition">
+          <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">04</span>
+          <span class="font-medium truncate">Action Plan Synthesis</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Command Grid -->
+  <main class="max-w-[1440px] mx-auto px-5 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT SIDEBAR: Mission Control + Telemetry -->
+    <aside class="lg:col-span-4 xl:col-span-3 space-y-5 lg:sticky lg:top-32">
+
+      <!-- Agent Profile Card -->
+      <div class="panel rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-[#36BCF7]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+            <h2 class="display text-xs font-bold uppercase tracking-widest text-white">Mission Config</h2>
+          </div>
+          <span class="mono text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/25">AUTONOMOUS</span>
+        </div>
+
+        <!-- 1-Click Persona Presets -->
+        <div>
+          <span class="block text-[11px] font-medium text-slate-400 mb-1.5">Quick Profile Presets</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="applyPreset('ai')" class="text-[11px] py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer">AI / ML</button>
+            <button type="button" onclick="applyPreset('fullstack')" class="text-[11px] py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer">Full-Stack</button>
+            <button type="button" onclick="applyPreset('founder')" class="text-[11px] py-1.5 px-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 border border-slate-700/70 text-slate-300 hover:text-white transition cursor-pointer">Founder</button>
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">Target Opportunity Streams</label>
+          <div id="categoryGroup" class="flex flex-wrap gap-1.5">
+            <button type="button" data-cat="hackathon" class="cat-pill active text-xs px-2.5 py-1.5 rounded-lg text-slate-300 cursor-pointer">Hackathons</button>
+            <button type="button" data-cat="internship" class="cat-pill active text-xs px-2.5 py-1.5 rounded-lg text-slate-300 cursor-pointer">Internships</button>
+            <button type="button" data-cat="scholarship" class="cat-pill text-xs px-2.5 py-1.5 rounded-lg text-slate-300 cursor-pointer">Scholarships</button>
+            <button type="button" data-cat="grant" class="cat-pill text-xs px-2.5 py-1.5 rounded-lg text-slate-300 cursor-pointer">Grants</button>
+            <button type="button" data-cat="startup_program" class="cat-pill text-xs px-2.5 py-1.5 rounded-lg text-slate-300 cursor-pointer">Startups</button>
+          </div>
+        </div>
+
+        <!-- Inputs -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Technical & Core Skills</label>
+            <input id="skillsInput" type="text"
+              value="Python, Machine Learning, FastAPI, React, JavaScript, Data Analytics"
+              class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#36BCF7] focus:ring-1 focus:ring-[#36BCF7]/30 transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Interests & Focus Domains</label>
+            <input id="interestsInput" type="text"
+              value="Agentic AI, Generative AI, Web Automation, SaaS Startups"
+              class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#36BCF7] focus:ring-1 focus:ring-[#36BCF7]/30 transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-medium text-slate-400 mb-1">Preferences & Constraints</label>
+            <input id="prefsInput" type="text"
+              value="Remote or India, paid stipend or cash prizes, student/fresher friendly"
+              class="w-full rounded-xl bg-slate-950/80 border border-slate-800 px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#36BCF7] focus:ring-1 focus:ring-[#36BCF7]/30 transition" />
+          </div>
+        </div>
+
+        <details class="group rounded-xl bg-slate-950/50 border border-slate-800/80 px-3 py-2 text-xs">
+          <summary class="cursor-pointer text-slate-400 group-open:text-[#36BCF7] font-medium flex items-center justify-between list-none">
+            <span>Scan Depth & Direct URLs</span>
+            <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+          </summary>
+          <div class="mt-3 space-y-2.5 pt-2 border-t border-slate-800/80">
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Live Portals to Navigate</label>
+              <select id="maxSites" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#36BCF7]">
+                <option value="1">1 Site — Fast Demo (~25s)</option>
+                <option value="2" selected>2 Sites — Balanced (~50s)</option>
+                <option value="3">3 Sites — Deep Scan (~75s)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-400 mb-1">Direct Target URLs (optional override)</label>
+              <textarea id="customUrls" rows="2" placeholder="https://devpost.com/hackathons?status[]=open"
+                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-white mono text-[11px] focus:outline-none focus:border-[#36BCF7]"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <button id="launchBtn" onclick="startAgent()"
+          class="btn-launch w-full py-3 rounded-xl font-semibold text-sm text-white flex items-center justify-center gap-2 cursor-pointer">
+          <svg id="launchIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span id="launchText">Deploy Autonomous Agent</span>
+        </button>
+      </div>
+
+      <!-- Live Telemetry Terminal -->
+      <div class="panel rounded-2xl overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-950/90 border-b border-slate-800/80 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-rose-500/80"></span>
+            <span class="w-2 h-2 rounded-full bg-amber-400/80"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400/80"></span>
+            <span class="mono text-[10px] uppercase tracking-wider text-slate-400 ml-1">tinyfish.telemetry</span>
+          </div>
+          <span id="stepCount" class="mono text-[10px] px-2 py-0.5 rounded bg-slate-900 text-[#36BCF7] border border-slate-800">0 events</span>
+        </div>
+        <div id="logBox" class="mono text-[11px] leading-relaxed h-52 overflow-y-auto p-3.5 space-y-1.5 bg-[#040710]">
+          <div class="text-slate-500"><span class="text-[#36BCF7]">$</span> Standing by. Configure profile & deploy TinyFish live agent...</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: KPI Strip + Live Browser Stage + Intelligence Feed -->
+    <section class="lg:col-span-8 xl:col-span-9 space-y-5">
+
+      <!-- KPI Command Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="panel rounded-2xl p-4">
+          <div class="text-[11px] font-medium text-slate-400">Live Extracted</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiCount" class="display text-2xl font-bold text-white">0</span>
+            <span class="mono text-[10px] text-[#36BCF7]">VERIFIED</span>
+          </div>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <div class="text-[11px] font-medium text-slate-400">Highest Fit Score</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiTopScore" class="display text-2xl font-bold text-emerald-400">—</span>
+            <span class="mono text-[10px] text-emerald-400/80">RANK #1</span>
+          </div>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <div class="text-[11px] font-medium text-slate-400">Live Sites Navigated</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiSites" class="display text-2xl font-bold text-purple-400">0</span>
+            <span class="mono text-[10px] text-purple-300/80">TINYFISH</span>
+          </div>
+        </div>
+        <div class="panel rounded-2xl p-4">
+          <div class="text-[11px] font-medium text-slate-400">Shortlisted</div>
+          <div class="flex items-baseline justify-between mt-1">
+            <span id="kpiSaved" class="display text-2xl font-bold text-amber-300">0</span>
+            <span class="mono text-[10px] text-amber-300/80">SAVED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live TinyFish Browser Stage (Collapsible) -->
+      <div class="panel rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 bg-slate-950/75 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="liveDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0"></span>
+            <h2 class="display text-sm font-bold text-white shrink-0">TinyFish Live Browser Stage</h2>
+            <span id="currentSiteLabel" class="mono text-[11px] px-2.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[#36BCF7] truncate max-w-[260px] hidden"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <a id="openStreamLink" href="#" target="_blank" class="hidden text-xs font-medium px-2.5 py-1 rounded-lg bg-[#36BCF7]/10 text-[#36BCF7] border border-[#36BCF7]/25 hover:bg-[#36BCF7]/20 transition">
+              Pop Out ↗
+            </a>
+            <button type="button" onclick="toggleBrowserStage()" id="collapseBrowserBtn"
+              class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/80 transition cursor-pointer">
+              Collapse
+            </button>
+          </div>
+        </div>
+
+        <div id="browserStageBody" class="p-3 bg-[#040710] transition-all">
+          <div class="relative w-full aspect-[16/8.2] rounded-xl overflow-hidden bg-slate-950 border border-slate-800/90 flex items-center justify-center">
+            <div id="browserPlaceholder" class="relative z-10 text-center max-w-md px-6">
+              <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-[#00BFFF]/20 to-[#9333EA]/20 border border-[#36BCF7]/30 flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#36BCF7]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
+              </div>
+              <p class="display text-sm font-bold text-white">Real-Time Autonomous Browser Viewport</p>
+              <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                Deploy the agent to watch TinyFish open live portals, dismiss popups, scroll dynamic listings, and extract structured deadlines, rewards, eligibility, and apply links.
+              </p>
+            </div>
+            <div id="scanOverlay" class="hidden pointer-events-none absolute inset-0 scanline z-20"></div>
+            <iframe id="liveBrowserFrame" class="hidden w-full h-full border-0 bg-slate-950" allow="fullscreen"></iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter, Search & Sort Command Bar -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1">
+        <div class="flex items-center gap-1.5 flex-wrap" id="filterTabs">
+          <button onclick="setFilter('all')" data-filter="all" class="filter-tab active text-xs font-medium px-3 py-1.5 rounded-lg bg-[#36BCF7]/15 text-[#36BCF7] border border-[#36BCF7]/40 cursor-pointer">All</button>
+          <button onclick="setFilter('saved')" data-filter="saved" class="filter-tab text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-900/80 text-slate-400 border border-slate-800 hover:text-white cursor-pointer">★ Shortlisted</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input id="searchFilter" oninput="renderOpportunities()" type="text" placeholder="Filter by title, org, skill..."
+              class="pl-8 pr-3 py-1.5 text-xs rounded-lg bg-slate-900/90 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:border-[#36BCF7] w-52" />
+          </div>
+          <button onclick="clearSavedResults()" id="clearBtn" title="Clear cached results"
+            class="hidden text-xs px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-rose-500/15 text-slate-400 hover:text-rose-300 border border-slate-800 transition cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Ranked Opportunity Cards Grid -->
+      <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:col-span-2 panel rounded-2xl p-12 text-center">
+          <p class="display text-base font-bold text-slate-200">No Live Opportunities Discovered Yet</p>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-md mx-auto">
+            Click <span class="text-[#36BCF7] font-semibold">Deploy Autonomous Agent</span> on the left to stream live opportunities directly from the web.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Action Plan Drawer -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
+    <div onclick="closePlanModal()" class="flex-1"></div>
+    <div id="modalDrawer" class="w-full max-w-xl bg-[#070C1B] border-l border-[#36BCF7]/30 h-full overflow-y-auto p-6 flex flex-col justify-between shadow-2xl fade-in">
+      <div class="space-y-5">
+        <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-800/80">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="modalCategory" class="mono text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full bg-[#36BCF7]/15 text-[#36BCF7] border border-[#36BCF7]/30"></span>
+              <span id="modalMatchBadge" class="mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
+            </div>
+            <h3 id="modalTitle" class="display text-xl font-bold text-white mt-2 leading-tight"></h3>
+            <p id="modalOrg" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+          <button onclick="closePlanModal()" class="w-8 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center border border-slate-800 cursor-pointer">&times;</button>
+        </div>
+
+        <div id="modalBody" class="space-y-4 text-sm"></div>
+      </div>
+
+      <div id="modalFooter" class="flex flex-wrap items-center justify-between gap-2 pt-5 mt-6 border-t border-slate-800/80 sticky bottom-0 bg-[#070C1B] pb-1">
+        <div class="flex items-center gap-2">
+          <button onclick="copyPlanText()" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 font-semibold border border-slate-700/80 transition cursor-pointer">
+            Copy Plan
+          </button>
+          <button onclick="downloadPlanFile()" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-[#36BCF7] font-semibold border border-slate-700/80 transition cursor-pointer">
+            Download .txt
+          </button>
+        </div>
+        <a id="modalApplyBtn" href="#" target="_blank"
+          class="btn-launch text-xs px-5 py-2.5 rounded-xl text-white font-semibold inline-flex items-center gap-1.5">
+          Open Official Application ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 px-4 py-2.5 rounded-xl bg-slate-900 border border-[#36BCF7]/45 text-xs font-medium text-white shadow-xl flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toastMsg">Copied to clipboard</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "opportunityx_cached_run_v2";
+    const SAVED_KEY = "opportunityx_shortlist_v2";
+    const THEME_KEY = "opportunityx_theme_v2";
+
+    const SUN_SVG = `<svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>`;
+    const MOON_SVG = `<svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>`;
+
+    function applyTheme(mode) {
+      const isDay = mode === "day";
+      document.body.classList.toggle("day-mode", isDay);
+      document.getElementById("themeIcon").innerHTML = isDay ? MOON_SVG : SUN_SVG;
+      document.getElementById("themeLabel").textContent = isDay ? "Night Mode" : "Day Mode";
+      localStorage.setItem(THEME_KEY, isDay ? "day" : "night");
+    }
+
+    function toggleTheme() {
+      const next = document.body.classList.contains("day-mode") ? "night" : "day";
+      applyTheme(next);
+      showToast(next === "day" ? "Switched to Day Mode" : "Switched to Night Mode");
+    }
+
+    let currentOpportunities = [];
+    let savedTitles = new Set(JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"));
+    let activeFilter = "all";
+    let currentPlanText = "";
+    let currentPlanFilename = "opportunityx-plan.txt";
+    let eventCounter = 0;
+    let navigatedSites = new Set();
+    let browserCollapsed = false;
+
+    const PRESETS = {
+      ai: {
+        cats: ["hackathon", "internship"],
+        skills: "Python, Machine Learning, FastAPI, React, JavaScript, Data Analytics",
+        interests: "Agentic AI, Generative AI, Web Automation, SaaS Startups",
+        prefs: "Remote or India, paid stipend or cash prizes, student/fresher friendly"
+      },
+      fullstack: {
+        cats: ["hackathon", "internship", "grant"],
+        skills: "React, Next.js, TypeScript, Node.js, Tailwind CSS, FastAPI, PostgreSQL",
+        interests: "Developer Tools, Web3, Open Source, Consumer Apps",
+        prefs: "Global remote, high cash prizes or paid engineering internships"
+      },
+      founder: {
+        cats: ["startup_program", "grant", "hackathon"],
+        skills: "Product Strategy, AI Systems, Full-Stack Prototyping, Growth, Pitching",
+        interests: "AI Agents, B2B SaaS, Accelerators, Non-Dilutive Startup Grants",
+        prefs: "Early-stage funding, mentorship, cloud credits, global accelerators"
+      }
+    };
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => btn.classList.toggle('active'));
+    });
+
+    function applyPreset(key) {
+      const p = PRESETS[key];
+      if (!p) return;
+      document.querySelectorAll('.cat-pill').forEach(b => {
+        b.classList.toggle('active', p.cats.includes(b.dataset.cat));
+      });
+      document.getElementById('skillsInput').value = p.skills;
+      document.getElementById('interestsInput').value = p.interests;
+      document.getElementById('prefsInput').value = p.prefs;
+      showToast(`Loaded ${key.toUpperCase()} persona preset`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => el.classList.add('translate-y-20', 'opacity-0'), 2200);
+    }
+
+    function setPipelineStage(stageNum) {
+      for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById(`step-${i}`);
+        node.classList.remove('active', 'done');
+        if (i < stageNum) node.classList.add('done');
+        else if (i === stageNum) node.classList.add('active');
+      }
+    }
+
+    function completeAllStages() {
+      for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById(`step-${i}`);
+        node.classList.remove('active');
+        node.classList.add('done');
+      }
+    }
+
+    function toggleBrowserStage(forceState = null) {
+      browserCollapsed = forceState !== null ? forceState : !browserCollapsed;
+      document.getElementById('browserStageBody').classList.toggle('hidden', browserCollapsed);
+      document.getElementById('collapseBrowserBtn').textContent = browserCollapsed ? "Expand Live View" : "Collapse";
+    }
+
+    function addLog(msg, tone = "slate") {
+      eventCounter++;
+      document.getElementById('stepCount').textContent = `${eventCounter} events`;
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      const colors = {
+        cyan: "text-[#36BCF7] font-medium",
+        purple: "text-purple-300",
+        green: "text-emerald-400 font-medium",
+        red: "text-rose-400",
+        slate: "text-slate-300"
+      };
+      div.className = colors[tone] || colors.slate;
+      const ts = new Date().toLocaleTimeString([], { hour12: false });
+      div.innerHTML = `<span class="text-slate-500">[${ts}]</span> ${escapeHtml(msg)}`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function setStatus(text, state = "ready") {
+      document.getElementById('statusText').textContent = text;
+      const dot = document.getElementById('statusDot');
+      const liveDot = document.getElementById('liveDot');
+      if (state === "live") {
+        dot.className = "w-2 h-2 rounded-full bg-[#36BCF7] animate-ping";
+        liveDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0";
+      } else if (state === "error") {
+        dot.className = "w-2 h-2 rounded-full bg-rose-500";
+        liveDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        liveDot.className = "w-2.5 h-2.5 rounded-full bg-slate-600 shrink-0";
+      }
+    }
+
+    function getUserProfile() {
+      const categories = [...document.querySelectorAll('.cat-pill.active')].map(b => b.dataset.cat);
+      const skills = document.getElementById('skillsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      const interests = document.getElementById('interestsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+      const preferences = document.getElementById('prefsInput').value.trim();
+      const customUrls = document.getElementById('customUrls').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const maxSites = parseInt(document.getElementById('maxSites').value, 10);
+      return { categories: categories.length ? categories : ['hackathon'], skills, interests, preferences, custom_urls: customUrls, max_sites: maxSites };
+    }
+
+    async function startAgent() {
+      const btn = document.getElementById('launchBtn');
+      const profile = getUserProfile();
+
+      btn.disabled = true;
+      document.getElementById('launchText').textContent = "Agent Navigating Live Web...";
+      document.getElementById('logBox').innerHTML = "";
+      document.getElementById('scanOverlay').classList.remove('hidden');
+      toggleBrowserStage(false);
+
+      eventCounter = 0;
+      navigatedSites = new Set();
+      currentOpportunities = [];
+      activeFilter = "all";
+      updateKPIs();
+      setPipelineStage(1);
+      setStatus("LIVE • TINYFISH AUTONOMOUS RUN", "live");
+      addLog("Initializing OpportunityX autonomous pipeline...", "cyan");
+
+      try {
+        const response = await fetch('/api/discover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profile),
+        });
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const parts = buffer.split("\n\n");
+          buffer = parts.pop();
+
+          for (const part of parts) {
+            if (!part.startsWith("data:")) continue;
+            const payload = JSON.parse(part.slice(5).trim());
+            handleEvent(payload);
+          }
+        }
+      } catch (err) {
+        addLog(`Connection error: ${err.message}`, "red");
+        setStatus("CONNECTION ERROR", "error");
+      } finally {
+        btn.disabled = false;
+        document.getElementById('launchText').textContent = "Deploy Autonomous Agent";
+        document.getElementById('scanOverlay').classList.add('hidden');
+      }
+    }
+
+    function handleEvent(p) {
+      if (p.event === "stage") {
+        if (p.stage === "DISCOVERY") setPipelineStage(1);
+        if (p.stage === "NAVIGATING") setPipelineStage(2);
+        if (p.stage === "PLANNING") setPipelineStage(4);
+        addLog(`>>> ${p.message}`, "cyan");
+      } else if (p.event === "targets") {
+        addLog(p.message, "purple");
+        (p.targets || []).forEach(t => {
+          navigatedSites.add(t.url);
+          addLog(`Queued target: ${t.url}`, "slate");
+        });
+        updateKPIs();
+      } else if (p.event === "streaming_url") {
+        setPipelineStage(2);
+        const frame = document.getElementById('liveBrowserFrame');
+        const placeholder = document.getElementById('browserPlaceholder');
+        const link = document.getElementById('openStreamLink');
+        const label = document.getElementById('currentSiteLabel');
+        frame.src = p.url;
+        frame.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+        link.href = p.url;
+        link.classList.remove('hidden');
+        if (p.target_site) {
+          navigatedSites.add(p.target_site);
+          label.textContent = p.target_site.replace(/^https?:\/\//, '');
+          label.classList.remove('hidden');
+        }
+        updateKPIs();
+        addLog("Live TinyFish browser feed connected!", "green");
+      } else if (p.event === "log") {
+        addLog(p.message, "slate");
+      } else if (p.event === "results") {
+        setPipelineStage(3);
+        currentOpportunities = p.opportunities || [];
+        persistRun();
+        rebuildCategoryFilters();
+        renderOpportunities();
+      } else if (p.event === "done") {
+        currentOpportunities = p.opportunities || [];
+        persistRun();
+        rebuildCategoryFilters();
+        renderOpportunities();
+        completeAllStages();
+        addLog(p.message, "green");
+        setStatus(`COMPLETED • ${currentOpportunities.length} RANKED`, "ready");
+        showToast(`Mission complete! ${currentOpportunities.length} live opportunities ranked.`);
+      } else if (p.event === "error") {
+        addLog(p.message, "red");
+        setStatus("AGENT ERROR", "error");
+      }
+    }
+
+    function persistRun() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          opportunities: currentOpportunities,
+          sites: [...navigatedSites]
+        }));
+      } catch (e) {}
+    }
+
+    function clearSavedResults() {
+      localStorage.removeItem(STORAGE_KEY);
+      currentOpportunities = [];
+      navigatedSites = new Set();
+      rebuildCategoryFilters();
+      renderOpportunities();
+      showToast("Cleared cached mission data");
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpiCount').textContent = currentOpportunities.length;
+      document.getElementById('kpiTopScore').textContent = currentOpportunities.length ? `${currentOpportunities[0].match_score}%` : "—";
+      document.getElementById('kpiSites').textContent = navigatedSites.size || (currentOpportunities.length ? new Set(currentOpportunities.map(o => o.source_url)).size : 0);
+      document.getElementById('kpiSaved').textContent = savedTitles.size;
+
+      const hasData = currentOpportunities.length > 0;
+      document.getElementById('exportBtn').classList.toggle('hidden', !hasData);
+      document.getElementById('exportBtn').classList.toggle('inline-flex', hasData);
+      document.getElementById('clearBtn').classList.toggle('hidden', !hasData);
+    }
+
+    function rebuildCategoryFilters() {
+      const container = document.getElementById('filterTabs');
+      const cats = [...new Set(currentOpportunities.map(o => o.category).filter(Boolean))];
+      const pills = [
+        { key: "all", label: `All (${currentOpportunities.length})` },
+        ...cats.map(c => ({ key: c.toLowerCase(), label: c })),
+        { key: "saved", label: `★ Shortlisted (${savedTitles.size})` }
+      ];
+
+      container.innerHTML = pills.map(p => {
+        const isActive = activeFilter === p.key;
+        const cls = isActive
+          ? "bg-[#36BCF7]/15 text-[#36BCF7] border-[#36BCF7]/45"
+          : "bg-slate-900/80 text-slate-400 border-slate-800 hover:text-white";
+        return `<button onclick="setFilter('${escapeHtml(p.key)}')" class="text-xs font-medium px-3 py-1.5 rounded-lg border transition cursor-pointer ${cls}">${escapeHtml(p.label)}</button>`;
+      }).join('');
+    }
+
+    function setFilter(key) {
+      activeFilter = key;
+      rebuildCategoryFilters();
+      renderOpportunities();
+    }
+
+    function toggleSave(title) {
+      if (savedTitles.has(title)) savedTitles.delete(title);
+      else savedTitles.add(title);
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...savedTitles]));
+      rebuildCategoryFilters();
+      renderOpportunities();
+    }
+
+    function buildScoreRing(score) {
+      const radius = 20;
+      const circ = 2 * Math.PI * radius;
+      const offset = circ - (Math.min(100, Math.max(0, score)) / 100) * circ;
+      const stroke = score >= 75 ? "#10B981" : score >= 60 ? "#0EA5E9" : "#9333EA";
+      return `
+        <div class="relative w-12 h-12 shrink-0 flex items-center justify-center">
+          <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="${radius}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="3.5"/>
+            <circle cx="24" cy="24" r="${radius}" fill="none" stroke="${stroke}" stroke-width="3.5"
+              stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round"/>
+          </svg>
+          <span class="mono text-[11px] font-bold text-white absolute">${score}%</span>
+        </div>
+      `;
+    }
+
+    function renderOpportunities() {
+      updateKPIs();
+      const grid = document.getElementById('resultsGrid');
+      const query = (document.getElementById('searchFilter').value || "").toLowerCase().trim();
+
+      const filtered = currentOpportunities
+        .map((opp, originalIdx) => ({ opp, originalIdx }))
+        .filter(({ opp }) => {
+          if (activeFilter === "saved" && !savedTitles.has(opp.title)) return false;
+          if (activeFilter !== "all" && activeFilter !== "saved" && (opp.category || "").toLowerCase() !== activeFilter) return false;
+          if (query) {
+            const hay = `${opp.title} ${opp.organization} ${opp.summary} ${(opp.required_skills || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 panel rounded-2xl p-10 text-center">
+            <p class="display text-sm font-bold text-slate-200">${currentOpportunities.length ? "No matches for this filter" : "Ready to Discover Live Opportunities"}</p>
+            <p class="text-xs text-slate-400 mt-1">${currentOpportunities.length ? "Try switching back to All or clearing your search box." : "Click Deploy Autonomous Agent on the left to start TinyFish live discovery."}</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ opp, originalIdx }) => {
+        const isTopPick = originalIdx === 0;
+        const isSaved = savedTitles.has(opp.title);
+        const bd = opp.score_breakdown || { skills: 28, interests: 20, preferences: 10, urgency: 8 };
+        const sPct = Math.min(100, Math.round((bd.skills / 45) * 100));
+        const iPct = Math.min(100, Math.round((bd.interests / 30) * 100));
+        const pPct = Math.min(100, Math.round((bd.preferences / 15) * 100));
+
+        return `
+        <article class="opp-card fade-in ${isTopPick ? 'panel-glow md:col-span-2' : 'panel'} rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isTopPick ? `<span class="top-pick-badge mono text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#00BFFF]/25 to-[#9333EA]/30 text-white border border-[#36BCF7]/50">★ #1 TOP AUTONOMOUS PICK</span>` : `<span class="mono text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700/80">#${originalIdx + 1}</span>`}
+                  <span class="mono text-[10px] uppercase px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/25">${escapeHtml(opp.category)}</span>
+                </div>
+                <h3 class="display font-bold text-white ${isTopPick ? 'text-xl' : 'text-base'} leading-snug">${escapeHtml(opp.title)}</h3>
+                <p class="text-xs font-medium text-[#36BCF7]">${escapeHtml(opp.organization)}</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="toggleSave('${escapeJs(opp.title)}')" title="Shortlist opportunity"
+                  class="w-8 h-8 rounded-lg border flex items-center justify-center transition cursor-pointer ${isSaved ? 'bg-amber-400/15 border-amber-400/50 text-amber-300' : 'bg-slate-900/80 border-slate-800 text-slate-500 hover:text-amber-300'}">
+                  ${isSaved ? '★' : '☆'}
+                </button>
+                ${buildScoreRing(opp.match_score)}
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(opp.summary || "Live extracted opportunity from verified portal.")}</p>
+
+            <div class="grid grid-cols-1 ${isTopPick ? 'sm:grid-cols-3' : ''} gap-2 text-xs bg-slate-950/70 rounded-xl p-3 border border-slate-800/80">
+              <div class="flex flex-col gap-0.5">
+                <span class="mono text-[10px] uppercase text-slate-500">Deadline</span>
+                <span class="text-amber-300 font-medium">${escapeHtml(opp.deadline)}</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="mono text-[10px] uppercase text-slate-500">Rewards / Stipend</span>
+                <span class="text-emerald-300 font-medium">${escapeHtml(opp.rewards)}</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="mono text-[10px] uppercase text-slate-500">Eligibility</span>
+                <span class="text-slate-200">${escapeHtml(opp.eligibility)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-0.5">
+              <div>
+                <div class="flex justify-between mono text-[10px] text-slate-400 mb-1"><span>Skills</span><span class="text-[#36BCF7]">${sPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-[#00BFFF] to-[#36BCF7]" style="width:${sPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mono text-[10px] text-slate-400 mb-1"><span>Interests</span><span class="text-purple-300">${iPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400" style="width:${iPct}%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between mono text-[10px] text-slate-400 mb-1"><span>Prefs</span><span class="text-emerald-300">${pPct}%</span></div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300" style="width:${pPct}%"></div></div>
+              </div>
+            </div>
+
+            ${(opp.required_skills || []).length ? `
+              <div class="flex flex-wrap gap-1.5">
+                ${opp.required_skills.slice(0, 6).map(s => {
+                  const isMatched = (opp.matched_skills || []).some(m => m.toLowerCase() === s.toLowerCase());
+                  const chipCls = isMatched
+                    ? "bg-emerald-500/12 text-emerald-300 border-emerald-500/30"
+                    : "bg-slate-900 text-slate-300 border-slate-800";
+                  return `<span class="mono text-[10px] px-2 py-0.5 rounded-md border ${chipCls}">${isMatched ? '✓ ' : ''}${escapeHtml(s)}</span>`;
+                }).join('')}
+              </div>` : ''}
+          </div>
+
+          <div class="flex items-center gap-2.5 pt-3 border-t border-slate-800/80">
+            <button onclick="openActionPlan(${originalIdx})"
+              class="flex-1 text-xs py-2.5 px-3 rounded-xl font-semibold bg-[#36BCF7]/12 text-[#36BCF7] border border-[#36BCF7]/35 hover:bg-[#36BCF7]/22 transition cursor-pointer flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              Generate Action Plan
+            </button>
+            <a href="${escapeHtml(opp.application_link)}" target="_blank"
+              class="flex-1 text-center text-xs py-2.5 px-3 rounded-xl font-semibold btn-launch text-white">
+              Apply Live ↗
+            </a>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    async function openActionPlan(idx) {
+      const opp = currentOpportunities[idx];
+      if (!opp) return;
+
+      document.getElementById('modalCategory').textContent = opp.category;
+      document.getElementById('modalMatchBadge').textContent = `${opp.match_score}% FIT`;
+      document.getElementById('modalTitle').textContent = opp.title;
+      document.getElementById('modalOrg').textContent = `${opp.organization}  •  Deadline: ${opp.deadline}`;
+      document.getElementById('modalApplyBtn').href = opp.application_link;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="py-12 text-center space-y-2">
+          <div class="w-7 h-7 mx-auto rounded-full border-2 border-[#36BCF7] border-t-transparent animate-spin"></div>
+          <p class="text-xs text-slate-400">Synthesizing personalized strategy & execution plan...</p>
+        </div>`;
+      document.getElementById('planModal').classList.remove('hidden');
+
+      let plan = opp.action_plan;
+      if (!plan) {
+        const profile = getUserProfile();
+        const res = await fetch('/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            opportunity: opp,
+            skills: profile.skills,
+            interests: profile.interests,
+            preferences: profile.preferences,
+          }),
+        });
+        const data = await res.json();
+        plan = data.plan;
+        opp.action_plan = plan;
+        persistRun();
+      }
+
+      currentPlanFilename = `${opp.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40)}-plan.txt`;
+      currentPlanText = `OPPORTUNITYX ACTION PLAN: ${opp.title} (${opp.organization})\nMatch Score: ${opp.match_score}%\nDeadline: ${opp.deadline}\nApply: ${opp.application_link}\n\nWHY IT FITS:\n${plan.why_it_fits}\n\nWINNING ANGLE:\n${plan.positioning_angle}\n\nEXECUTION ROADMAP:\n` +
+        (plan.action_steps || []).map(s => `- ${s.phase}: ${s.task}`).join('\n') +
+        `\n\nCHECKLIST:\n` + (plan.checklist || []).map(c => `[ ] ${c}`).join('\n');
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="rounded-xl p-4 bg-emerald-500/10 border border-emerald-500/25">
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1">Why This Fits Your Profile</div>
+          <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(plan.why_it_fits)}</p>
+        </div>
+
+        <div class="rounded-xl p-4 bg-purple-500/10 border border-purple-500/25">
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-1">Winning Positioning Angle</div>
+          <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(plan.positioning_angle)}</p>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-[#36BCF7] mb-2.5">Actionable Execution Roadmap</div>
+          <div class="space-y-2.5">
+            ${(plan.action_steps || []).map((step, i) => `
+              <div class="rounded-xl p-3.5 bg-slate-900/80 border border-slate-800/90 flex gap-3">
+                <span class="mono text-[11px] font-bold w-6 h-6 rounded-lg bg-[#36BCF7]/15 text-[#36BCF7] border border-[#36BCF7]/30 flex items-center justify-center shrink-0">0${i + 1}</span>
+                <div>
+                  <div class="font-semibold text-white text-xs">${escapeHtml(step.phase)}</div>
+                  <div class="text-slate-300 text-xs mt-1 leading-relaxed">${escapeHtml(step.task)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="mono text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Interactive Pre-Submission Checklist</div>
+          <div class="space-y-2">
+            ${(plan.checklist || []).map(c => `
+              <label class="flex items-start gap-2.5 p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80 cursor-pointer hover:border-slate-700 transition">
+                <input type="checkbox" class="mt-0.5 accent-[#36BCF7]" onchange="this.nextElementSibling.classList.toggle('line-through', this.checked); this.nextElementSibling.classList.toggle('text-slate-500', this.checked);">
+                <span class="text-xs text-slate-200 transition">${escapeHtml(c)}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function closePlanModal() {
+      document.getElementById('planModal').classList.add('hidden');
+    }
+
+    function copyPlanText() {
+      navigator.clipboard.writeText(currentPlanText);
+      showToast("Action plan copied to clipboard!");
+    }
+
+    function downloadPlanFile() {
+      const blob = new Blob([currentPlanText], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentPlanFilename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded execution plan (.txt)");
+    }
+
+    function exportMarkdownBrief() {
+      if (!currentOpportunities.length) return;
+      const md = `# OpportunityX — Live Autonomous Discovery Report\nGenerated: ${new Date().toLocaleString()}\n\n` +
+        currentOpportunities.map((o, i) =>
+          `## #${i + 1} ${o.title} (${o.match_score}% Match)\n- **Organization:** ${o.organization}\n- **Category:** ${o.category}\n- **Deadline:** ${o.deadline}\n- **Rewards:** ${o.rewards}\n- **Eligibility:** ${o.eligibility}\n- **Apply:** ${o.application_link}\n- **Summary:** ${o.summary}\n`
+        ).join('\n');
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'opportunityx-live-report.md';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported OpportunityX Markdown report!");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function escapeJs(str) {
+      return String(str ?? "").replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(localStorage.getItem(THEME_KEY) || "night");
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (cached && Array.isArray(cached.opportunities) && cached.opportunities.length) {
+          currentOpportunities = cached.opportunities;
+          navigatedSites = new Set(cached.sites || []);
+          rebuildCategoryFilters();
+          renderOpportunities();
+          completeAllStages();
+          setStatus(`LOADED • ${currentOpportunities.length} LIVE RANKED`, "ready");
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
